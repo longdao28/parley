@@ -10,3 +10,4 @@ out/
 # caches
 *.tsbuildinfo
 .DS_Store
+*.bak
