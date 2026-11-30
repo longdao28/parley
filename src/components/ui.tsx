@@ -12,6 +12,7 @@ import {
   type RefObject,
 } from "react";
 import { Check, Copy, Moon, Sun, X } from "lucide-react";
+import Image from "next/image";
 
 export function cn(...parts: Array<string | false | null | undefined>): string {
   return parts.filter(Boolean).join(" ");
@@ -22,10 +23,7 @@ export function cn(...parts: Array<string | false | null | undefined>): string {
 export function Wordmark({ className }: { className?: string }) {
   return (
     <span className={cn("inline-flex items-center gap-2 text-ink", className)}>
-      <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
-        <rect x="1.4" y="1.4" width="11.6" height="11.6" rx="3.2" stroke="currentColor" strokeWidth="1.6" />
-        <rect x="7" y="7" width="11.6" height="11.6" rx="3.2" fill="currentColor" />
-      </svg>
+      <Image src="/logo.png" alt="" width={20} height={20} aria-hidden="true" />
       <span className="text-[15px] font-semibold tracking-[-0.02em]">Parley</span>
     </span>
   );
