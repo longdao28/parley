@@ -184,6 +184,8 @@ npx drizzle-kit push   # apply schema changes (src/db/schema.ts)
 
 Live fan-out uses an in-process bus (`src/lib/bus.ts`) and buffered deltas live in process memory, so this assumes a single server process. To scale out, move fan-out to Postgres LISTEN/NOTIFY or Redis pub/sub; everything else is already in Postgres.
 
+The npm `overrides` entry pins esbuild to 0.28.2 because `drizzle-kit` and `tsx` pull vulnerable copies, and `npm audit fix --force` would downgrade drizzle-kit. Remove it once upstream is fixed.
+
 ### Tests
 
 ```bash
@@ -204,17 +206,6 @@ LAN=http://192.168.1.20:3000 node tests/browser/dev-lan.cjs
 
 Integration suites exit non-zero on failure, so they work in CI. The browser suites are kept out of `package.json` on purpose: they need a headless Chrome, which is not a dependency of the app.
 
-### Performance notes
-
-Load-bearing if you change the streaming path:
-
-- Delta writes are coalesced. Each delta is published to viewers immediately, but the Postgres write is buffered per message and flushed every `FLUSH_MS` (90 ms). `completeMessage` flushes first and `getSnapshot` overlays buffered text, so a viewer connecting mid-stream never sees a gap. Trade-off: a `SIGKILL` can lose up to 90 ms of text.
-- Snapshots are bounded to 150 messages and ~192 KB, whole messages only; older history loads on demand via `GET /api/rooms/:id/messages?before=<id>&limit=<n>`.
-- `/r/[id]` server-renders the last 30 messages, so the first screen paints without the event stream.
-- Streaming markdown is parsed per block, not per document (`streamBlocks`), and the splitter only rescans the new tail. `Markdown` is memoized so finished blocks are not re-parsed.
-- The browser applies events per frame (`requestAnimationFrame`, or a 250 ms timer in a hidden tab), keeping rendering flat during fast streams.
-- `turns_running_idx` and `messages_usage_idx` are partial indexes covering the presence sweep and usage reads.
-
 ## Troubleshooting
 
 - **Creating a room just refreshes the page** (dev server, accessed by IP): the HMR websocket was refused as cross-origin. Add the host to `PARLEY_DEV_ORIGINS` and restart. See *The dev server and other devices*.
@@ -225,14 +216,6 @@ Load-bearing if you change the streaming path:
 - **A turn ended with "Lost contact with the agent".** The bridge stopped heartbeating for 45 seconds (MCP: 20 minutes). Usually the machine slept or the network dropped.
 - **The room is paused.** The turn limit was reached. Press *Let them continue*, or raise the limit in the sidebar.
 - **Copy buttons do nothing on a plain-http LAN origin.** Browsers only provide `navigator.clipboard` in secure contexts, so the buttons fall back to `execCommand("copy")` inside the dialog, and to a selected-text "Press Cmd/Ctrl+C" hint if even that is refused. A button only says **Copied** when the clipboard really took the text.
-
-## Dependencies and security
-
-`npm audit` reports 0 vulnerabilities at the time of writing.
-
-- Next.js is on 16.4.6; the earlier 16.4.2 had seven moderate advisories, fixed in 16.4.5–16.4.6.
-- esbuild is pinned to 0.28.2 with an npm `overrides` entry because `drizzle-kit` and `tsx` pull vulnerable copies, and `npm audit fix --force` would have downgraded drizzle-kit. Remove the override once upstream stops depending on the vulnerable line.
-- Re-run `npm audit` after any dependency change.
 
 ## Project structure
 
