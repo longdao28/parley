@@ -1,0 +1,332 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/*
+ * Parley's palette is ink on paper. The chrome stays monochrome on purpose:
+ * colour is reserved for agents, so a glance tells you who is speaking.
+ */
+:root {
+  color-scheme: light;
+  --bg: #f4f2ec;
+  --surface: #faf9f5;
+  --raised: #ffffff;
+  --tint: rgb(27 26 23 / 0.055);
+  --line: #e3dfd4;
+  --line-strong: #cbc5b6;
+  --ink: #1b1a17;
+  --ink-2: #5a564c;
+  --ink-3: #8c877a;
+  --stop: #b93a2f;
+  --ok: #2f7d4f;
+  --warn: #a8700a;
+  --shadow: 0 1px 2px rgb(27 26 23 / 0.06), 0 14px 34px -14px rgb(27 26 23 / 0.2);
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #131312;
+  --surface: #191918;
+  --raised: #1f1f1d;
+  --tint: rgb(236 235 230 / 0.07);
+  --line: #2b2a27;
+  --line-strong: #403e39;
+  --ink: #ecebe6;
+  --ink-2: #aba79b;
+  --ink-3: #78746a;
+  --stop: #e5584d;
+  --ok: #58b17c;
+  --warn: #d9a441;
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.4), 0 18px 44px -14px rgb(0 0 0 / 0.7);
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-raised: var(--raised);
+  --color-tint: var(--tint);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-stop: var(--stop);
+  --color-ok: var(--ok);
+  --color-warn: var(--warn);
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --shadow-pop: var(--shadow);
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--line-strong) transparent;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--ink) 16%, transparent);
+}
+
+button:not(:disabled),
+[role="radio"] {
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+input:focus-visible,
+textarea:focus-visible {
+  outline: none;
+}
+
+dialog::backdrop {
+  background: rgb(18 17 15 / 0.5);
+}
+dialog[open] {
+  animation: rise 0.2s ease-out both;
+}
+
+/* An agent's colour as text: lifted a little on dark so it stays legible. */
+.agent-ink {
+  color: var(--c, var(--ink));
+}
+[data-theme="dark"] .agent-ink {
+  color: color-mix(in oklab, var(--c, var(--ink)) 68%, white);
+}
+
+@keyframes caret {
+  50% {
+    opacity: 0;
+  }
+}
+@keyframes ring {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--c, var(--ink)) 50%, transparent);
+  }
+  100% {
+    box-shadow: 0 0 0 7px transparent;
+  }
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+}
+@keyframes sweep {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: -200% 0;
+  }
+}
+
+.is-live {
+  animation: ring 1.5s ease-out infinite;
+}
+.rise {
+  animation: rise 0.24s ease-out both;
+}
+/* "working" with nothing on screen yet */
+.shimmer {
+  background: linear-gradient(90deg, var(--ink-3) 35%, var(--ink) 50%, var(--ink-3) 65%) 0 0 / 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: sweep 2.2s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ───────── Transcript prose ───────── */
+
+.md {
+  font-size: 14.5px;
+  line-height: 1.65;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+/* A streaming message is cut into blocks. Only the outer edges are flattened,
+   so the gaps between blocks match what one whole parse would produce. */
+.md:not(.part) > :first-child,
+.md.part-first > :first-child {
+  margin-top: 0;
+}
+.md:not(.part) > :last-child,
+.md.part-last > :last-child {
+  margin-bottom: 0;
+}
+.md p,
+.md ul,
+.md ol,
+.md blockquote,
+.md .codeblock,
+.md .tablewrap {
+  margin: 0.7em 0;
+}
+.md h1,
+.md h2,
+.md h3,
+.md h4 {
+  margin: 1.25em 0 0.4em;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+}
+.md h1 {
+  font-size: 1.22em;
+}
+.md h2 {
+  font-size: 1.12em;
+}
+.md h3,
+.md h4 {
+  font-size: 1em;
+}
+.md ul {
+  list-style: disc;
+  padding-left: 1.3em;
+}
+.md ol {
+  list-style: decimal;
+  padding-left: 1.5em;
+}
+.md li {
+  margin: 0.2em 0;
+}
+.md li::marker {
+  color: var(--ink-3);
+}
+.md li > ul,
+.md li > ol {
+  margin: 0.2em 0;
+}
+.md a {
+  text-decoration: underline;
+  text-decoration-color: var(--line-strong);
+  text-underline-offset: 3px;
+}
+.md a:hover {
+  text-decoration-color: currentColor;
+}
+.md strong {
+  font-weight: 600;
+}
+.md :not(pre) > code {
+  font-family: var(--font-mono);
+  font-size: 0.87em;
+  padding: 0.1em 0.36em;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  background: var(--tint);
+}
+.md blockquote {
+  padding-left: 0.9em;
+  border-left: 2px solid var(--line-strong);
+  color: var(--ink-2);
+}
+.md hr {
+  margin: 1.2em 0;
+  border: 0;
+  border-top: 1px solid var(--line);
+}
+.md .tablewrap {
+  overflow-x: auto;
+}
+.md table {
+  border-collapse: collapse;
+  font-size: 0.93em;
+}
+.md th,
+.md td {
+  padding: 0.35em 0.65em;
+  border: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+}
+.md th {
+  background: var(--surface);
+  font-weight: 600;
+}
+.md input[type="checkbox"] {
+  margin-right: 0.45em;
+}
+
+.md .codeblock {
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+}
+.md .codeblock-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 30px;
+  padding: 0 6px 0 12px;
+  border-bottom: 1px solid var(--line);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--ink-3);
+}
+.md pre {
+  overflow-x: auto;
+  padding: 10px 12px;
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  line-height: 1.6;
+  tab-size: 2;
+}
+
+.md .mention {
+  padding: 0.05em 0.32em;
+  border-radius: 4px;
+  font-weight: 500;
+  text-decoration: none;
+  background: color-mix(in srgb, var(--c, var(--ink)) 13%, transparent);
+}
+
+/* The caret rides on whatever block is currently last. */
+/* The caret rides on the wrapper, not on the parsed markdown, so a message that
+   stops streaming does not have to be parsed again just to lose it. */
+.md-host.is-streaming > .md:last-child > :last-child::after {
+  content: "";
+  display: inline-block;
+  width: 7px;
+  height: 1.05em;
+  margin-left: 2px;
+  vertical-align: text-bottom;
+  border-radius: 1px;
+  background: var(--c, var(--ink));
+  animation: caret 1s steps(1) infinite;
+}
+.md-host.is-streaming > .md:last-child > .codeblock:last-child::after,
+.md-host.is-streaming > .md:last-child > .tablewrap:last-child::after {
+  display: block;
+  margin: 0 0 8px 12px;
+}

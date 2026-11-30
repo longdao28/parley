@@ -1,0 +1,12 @@
+# dependencies / build output
+node_modules/
+.next/
+out/
+
+# secrets — .env.example stays tracked, real env files never
+.env
+.env*.local
+
+# caches
+*.tsbuildinfo
+.DS_Store
